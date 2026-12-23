@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OREN BURNING ROM</title>
+<meta name="description" content="An ode to burning CDs in 1999. Burn a mix, play the fiddle while it burns, and do not let the buffer run out.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="OREN BURNING ROM">
+<meta property="og:description" content="An ode to burning CDs in 1999. Play the fiddle while it burns. Do not let the buffer run out.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://saulofilho.github.io/burning-rom/media/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="src/shell.css">
+</head>
+<body>
+<canvas id="rome" aria-hidden="true"></canvas>
+<nav id="icons" aria-label="Desktop">
+  <button data-open="main"><img src="favicon.svg" alt=""><span>Oren</span></button>
+  <button data-open="shelf"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#2a2a33" d="M3 25h26v4H3z"/><g stroke="#33505a" stroke-width=".7"><ellipse cx="16" cy="24" rx="12" ry="3.4" fill="#8fb9ae"/><ellipse cx="16" cy="21" rx="12" ry="3.4" fill="#b9d3ca"/><ellipse cx="16" cy="18" rx="12" ry="3.4" fill="#8fb9ae"/><ellipse cx="16" cy="15" rx="12" ry="3.4" fill="#cfe3dc"/></g><path fill="#4a4a55" d="M14.5 3h3v12h-3z"/></svg><span>My discs</span></button>
+  <button data-open="readme"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" d="M6.5 3.5h14l5 5v20h-19z"/><path fill="none" stroke="#000" d="M20.5 3.5v5h5"/><path stroke="#7a1712" d="M9 12.5h13M9 15.5h13M9 18.5h10M9 21.5h13"/></svg><span>Read me</span></button>
+</nav>
+
+<section class="win" id="main" role="dialog" aria-labelledby="t-main" hidden>
+  <header><h1 id="t-main">Oren Burning ROM</h1><button class="x" data-close aria-label="Close">×</button></header>
+  <div class="tools">
+    <button id="new-audio">New audio CD</button><button id="new-data">New data CD</button><i></i>
+    <button id="fill">Fill it for me</button><button id="own">Add my files…</button><i></i>
+    <button id="burn" class="burn"><img src="favicon.svg" alt="">Burn…</button>
+    <input type="file" id="pick" multiple hidden>
+  </div>
+  <div class="panes">
+    <div class="pane"><h2><input id="disc-name" maxlength="32" aria-label="Disc name" spellcheck="false"><span id="kind"></span></h2>
+      <div class="list" id="mix" role="listbox" aria-label="On the disc" tabindex="0"></div>
+      <div class="row"><button id="up">Up</button><button id="down">Down</button><button id="remove">Remove</button></div></div>
+    <div class="pane"><h2><span id="folder"></span></h2>
+      <div class="list" id="files" role="listbox" aria-label="On the hard disk" tabindex="0"></div>
+      <div class="row"><button id="add">Add to disc</button><button id="listen">Listen</button></div></div>
+  </div>
+  <div class="gauge"><canvas id="cap" height="34" role="img"></canvas></div>
+  <div class="status"><span id="st-1"></span><span id="st-2"></span></div>
+</section>
+
+<section class="win" id="setup" role="dialog" aria-labelledby="t-setup" hidden>
+  <header><h1 id="t-setup">Burn disc</h1><button class="x" data-close aria-label="Close">×</button></header>
+  <div class="body">
+    <p id="summary"></p>
+    <fieldset><legend>Write speed</legend><div id="speeds"></div><p id="speed-note"></p></fieldset>
+    <fieldset><legend>Action</legend>
+      <label><input type="radio" name="mode" value="burn" checked> Burn</label>
+      <label><input type="radio" name="mode" value="test"> Simulate only, laser on low power</label></fieldset>
+    <label><input type="checkbox" id="protect"> Underrun protection (invented too late for most of us)</label>
+  </div>
+  <footer><button id="go" class="default">Burn</button><button data-close>Cancel</button></footer>
+</section>
+
+<section class="win" id="burning" role="dialog" aria-labelledby="t-burning" hidden>
+  <header><h1 id="t-burning">Burning</h1></header>
+  <div class="body split">
+    <div class="deck"><canvas id="platter" width="560" height="560" role="img" aria-label="The disc, seen from the laser's side"></canvas>
+      <dl><div><dt>Speed</dt><dd id="d-speed"></dd></div><div><dt>Spin</dt><dd id="d-rpm"></dd></div><div><dt>Left</dt><dd id="d-left"></dd></div></dl></div>
+    <div class="side">
+      <canvas id="pits" width="560" height="120" role="img" aria-label="Pits being burned, under a microscope"></canvas>
+      <div class="log" id="log" role="log"></div>
+      <label class="bar"><span>Written</span><b id="b-done"><i></i></b><output id="o-done"></output></label>
+      <label class="bar"><span>Buffer</span><b id="b-buf"><i></i></b><output id="o-buf"></output></label>
+      <label class="bar"><span>PC busy</span><b id="b-cpu"><i></i></b><output id="o-cpu"></output></label>
+    </div>
+  </div>
+  <div id="fiddle" aria-label="Fiddle"><p>Fiddle while it burns. Every note costs buffer.</p><div id="strings"></div></div>
+  <footer><button id="cancel">Cancel the burn</button></footer>
+</section>
+
+<section class="win" id="shelf" role="dialog" aria-labelledby="t-shelf" hidden>
+  <header><h1 id="t-shelf">My discs</h1><button class="x" data-close aria-label="Close">×</button></header>
+  <div class="body split">
+    <div class="deck"><canvas id="view" width="560" height="560" role="img"></canvas>
+      <div class="row"><button id="flip">Turn over</button><button id="png">Save picture</button></div></div>
+    <div class="side"><div class="list" id="rack" role="listbox" aria-label="Discs" tabindex="0"></div>
+      <label class="marker"><span>Write on it</span><input id="marker" maxlength="48" spellcheck="false"></label>
+      <div class="list short" id="tracks"></div>
+      <div class="row"><button id="play">Play</button><button id="next">Next track</button><button id="iso">Save .iso</button><button id="bin">Throw away</button></div></div>
+  </div>
+  <div class="status"><span id="sh-1"></span><span id="sh-2"></span></div>
+</section>
+
+<section class="win" id="readme" role="dialog" aria-labelledby="t-readme" hidden>
+  <header><h1 id="t-readme">readme.txt</h1><button class="x" data-close aria-label="Close">×</button></header>
+  <pre tabindex="0">OREN BURNING ROM
+================
+
+coaster (n.)  1. a small mat for a cup.
+              2. a CD that went wrong while it was being burned.
+
+HOW TO BURN
+  Pick songs on the right, add them on the left, press Burn.
+  Then leave the PC alone.
+
+WHAT EMPTIES THE BUFFER
+  Moving windows. Messages left open. Saying yes to anything.
+  Playing the fiddle.
+
+SO WHY PLAY THE FIDDLE
+  Because the city is on fire and there is nothing else to do.
+  Also, on an audio CD, what you play is burned after the last
+  song as a hidden track. Leave the disc running to hear it.
+
+DATA CDS ARE REAL
+  Add your own files, burn, and save the .iso. It mounts on
+  any computer. Your files never leave this page.
+
+SPEED
+  2x is safe and long. 16x is a dare.
+</pre>
+</section>
+<div id="pops"></div>
+<div id="tray"><button data-open="main">Oren</button><button data-open="burning" hidden>Burning</button><button data-open="shelf">My discs</button><span></span><button id="mute" aria-pressed="false">Sound on</button><time id="time"></time></div>
+<div id="drop" hidden>Drop to add to the disc</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
