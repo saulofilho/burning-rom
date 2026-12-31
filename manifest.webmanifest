@@ -1,0 +1,18 @@
+{
+  "id": "/burning-rom/",
+  "name": "OREN BURNING ROM",
+  "short_name": "OREN BURNING ROM",
+  "description": "An ode to burning CDs in 1999. Burn a mix, play the fiddle while it burns, and do not let the buffer run out.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0916",
+  "theme_color": "#0b0916",
+  "categories": ["entertainment"],
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

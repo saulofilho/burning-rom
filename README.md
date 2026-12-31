@@ -44,6 +44,10 @@ image before that. Everything goes in one flat folder.
 - **Not true:** the clock runs nine times too fast, and very small jobs are
   slowed down so you can see them. No real disc is written.
 
+## Install it
+
+OREN BURNING ROM is an app: install it from the browser menu ("Install", or "Add to Home Screen" on a phone) and it opens in its own window, also without internet. `sw.js` lists the files it keeps; it is generated, and needs a rebuild when a file is added, renamed or removed.
+
 ## Run it
 
 ```bash
